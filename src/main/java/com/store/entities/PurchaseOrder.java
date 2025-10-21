@@ -13,7 +13,7 @@ import java.util.List;
  *
  * @author ytchao
  */
-@Entity(name = "purchase_order")
+@Entity //(name = "purchase_order")
 public class PurchaseOrder implements Serializable{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

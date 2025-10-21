@@ -17,7 +17,7 @@ import java.util.List;
  *
  * @author ytchao
  */
-@Entity(name = "product")
+@Entity(name = "Product")
 public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -48,6 +48,9 @@ public class Product {
     public List<OrderItem> getOrderItems() {
         return orderItems;
     }
+    public Category getCategory(){
+        return category;
+    }
     
     public void setId(int id){
         this.id = id;
@@ -60,5 +63,8 @@ public class Product {
     }
     public void setOrderItems(List<OrderItem> orderItems) {
         this.orderItems = orderItems;
+    }
+    public void setCategory(Category category){
+        this.category = category;
     }
 }

@@ -4,10 +4,12 @@
  */
 package com.store.resource;
 
+import com.store.dto.CategoryDTO;
 import com.store.entities.Category;
+import com.store.mapper.CategoryMapper;
+import com.store.repository.CategoryRepository;
 import jakarta.ejb.Stateless;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -15,6 +17,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  *
@@ -25,18 +28,27 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class CategoryResource {
-    @PersistenceContext(unitName = "storePU")
-    private EntityManager em;
+    
+    @Inject
+    private CategoryRepository categoryRepository;
+    
+    @Inject
+    private CategoryMapper categoryMapper;
     
     @GET
-    public List<Category> listAllCategories() {
-        return em.createQuery("SELECT c FROM Category c", Category.class).getResultList();
+    public List<CategoryDTO> listAllCategories() {
+        List<Category> categories = categoryRepository.findAll();
+        
+        return categories.stream()
+                         .map(categoryMapper::toDTO)
+                         .collect(Collectors.toList());
     }
     
     @POST
-    public Category createCategory(Category category) {
-        em.persist(category);
-        return category;
+    public CategoryDTO createCategory(CategoryDTO dto) {
+        Category newCategory = categoryMapper.toEntity(dto);
+        Category savedCategory = categoryRepository.createCategory(newCategory);
+        return categoryMapper.toDTO(savedCategory);
     }
     
 }

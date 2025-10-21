@@ -5,9 +5,9 @@
 package com.store.resource;
 
 import com.store.entities.Product;
+import com.store.repository.ProductRepository;
 import jakarta.ejb.Stateless;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -28,28 +28,24 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class ProductResource {
-
-    @PersistenceContext(unitName = "storePU")
-    private EntityManager em;
-
+   @Inject
+   private ProductRepository productRepository;
    
     @GET
     public List<Product> listAllProducts() {
-        return em.createQuery("SELECT p FROM Product p", Product.class)
-                 .getResultList();
+        return productRepository.findAll();
     }
 
     @POST
     public Product createProduct(Product product) {
-        em.persist(product);
-        return product;
+        return productRepository.create(product);
     }
     
-    // Méthode pour l'URL: GET /api/products/1
+    
     @GET
     @Path("{id}")
     public Product getProductById(@PathParam("id") int id) {
-        return em.find(Product.class, id);
+        return productRepository.findById(id).orElse(null);
     }
     
 
@@ -58,9 +54,6 @@ public class ProductResource {
     public Product updateProduct(@PathParam("id") int id, Product productToUpdate) {
         productToUpdate.setId(id);
         
-        
-        Product updatedProduct = em.merge(productToUpdate);
-        
-        return updatedProduct;
+        return productRepository.update(productToUpdate);
     }
 }

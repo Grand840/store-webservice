@@ -5,14 +5,14 @@
 package com.store.resource;
 
 import com.store.entities.PurchaseOrder;
+import com.store.repository.PurchaseOrderRepository;
+import com.store.service.PurchaseOrderService;
 import jakarta.ejb.Stateless;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
-import com.store.entities.Customer;
-import com.store.entities.OrderItem;
-import com.store.entities.Product;
+import java.util.List;
 
 /**
  *
@@ -24,28 +24,21 @@ import com.store.entities.Product;
 @Path("purchaseorders")
 // ...
 public class PurchaseOrderResource {
-    @PersistenceContext(unitName = "storePU")
-    private EntityManager em;
+    
+    @Inject
+    private PurchaseOrderRepository orderRepository;
+    
+    @Inject
+    private PurchaseOrderService orderService;
+    
+    @GET
+    public List<PurchaseOrder> listAllOrders(){
+        return orderRepository.findAll();
+    }
+    
+    
     @POST
     public PurchaseOrder createOrder(PurchaseOrder order) {
-        if (order.getCustomer() != null && order.getCustomer().getId() != 0) {
-            Customer managedCustomer = em.find(Customer.class, order.getCustomer().getId());
-            order.setCustomer(managedCustomer);
-        }
-
-        if (order.getOrderItems() != null) {
-            for (OrderItem item : order.getOrderItems()) {
-                
-                item.setPurchaseOrder(order); 
-                
-                if (item.getProduct() != null && item.getProduct().getId() != 0) {
-                    Product managedProduct = em.find(Product.class, item.getProduct().getId());
-                    item.setProduct(managedProduct);
-                }
-            }
-        }
-        em.persist(order);
-        
-        return order;
+        return orderService.createOrder(order);
     }
 }
